@@ -1,7 +1,7 @@
 12/7/2026 - Ayman Aghel               
 moon_mesh
 
-Neuromorphic system designed with SuperNeuroMAT for autonmous anomaly detection and repairing with ultra-low energy. Currently, project is intended to recieve sensor inputs from any device, utilize on-chip learning with STDP to identify what 'normal' reactions to commands and general normal sensor input is, and then correctly identify anomalies. Additionally, future plans for the project include autonomous fixing/temporary fixes, likely to be conducted in a virtual sandbox. Fixed options for fixes, including diverting power and reboot for example, could be connected to decisions the network can make. I anticipate many more applications as the project develops.
+Neuromorphic system designed with SuperNeuroMAT for autonmous anomaly detection and repairing with ultra-low energy on the moon. Currently, project is intended to recieve sensor inputs from any device, utilize on-chip learning with STDP to identify what 'normal' reactions to commands and general normal sensor input is, and then correctly identify anomalies. Additionally, future plans for the project include autonomous fixing/temporary fixes, likely to be conducted in a virtual sandbox. Fixed options for fixes, including diverting power and reboot for example, could be connected to decisions the network can make. I anticipate many more applications as the project develops. Project designed for NASA's Moon Base Challenge, although concept is very fluctuant and the system could theoretically be used for any device with an adequate amount of sensors.
 
 mesh_init - neurons initialization & env, static var        
 mesh_train - training network, df initialization              
