@@ -173,9 +173,12 @@ for chan in train.chans:
             snn.create_synapse(layer[i], too_low[chan][i], 1.0, delay=1)
 
 diff_accumulator = {}
+anomaly_decision = snn.create_neuron(threshold=7.5)             # 10% of network fire
 for chan in train.chans:
     diff_accumulator[chan] = snn.create_neuron(threshold=25, leak=1, refractory_period=1)       # leak VERY much larger due to non-video
     for h in too_high[chan]:
         snn.create_synapse(h, diff_accumulator[chan], 1.0)
     for l in too_low[chan]:
         snn.create_synapse(l, diff_accumulator[chan], 1.0)
+
+    snn.create_synapse(diff_accumulator[chan], anomaly_decision, 1.0)
