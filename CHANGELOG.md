@@ -6,3 +6,10 @@ This is the first entry for a new project I'm working on: moon_mesh. I was inspi
 Notes: Python reliance pretty heavy in init, but shouldn't be an issue considering this a proof of concept; real implementation pure on-chip learning. 
 
 Future changes/advancements: Add a test to evaluate potential issues with code, research to find a sandbox for lots of future changes (goals for project), additonal ways to confirm anomaly, like possinle seperate hi / lo accumulators? Possibly rate of change (1-10 over 1 vs 10 timesteps).
+
+### Testing mechanism, final anomaly decision layer - 12/10/2026
+Added a testing mechanism in new file 'mesh_test.py' comprised just of the test_model() function. Used python getattr function for function to have 'train' or 'test' input, then references the train and test definitions from earlier in code. Used this because I couldn't directly input dir to x.dir.y, had to use getattr. Testing mechanism references mesh_init for the network (same env) and used the saved weights 'trained_weights.npy' from mesh_train, although mesh_train is NOT imported. At end of test function, it prints the amount of times model fired as an anomaly; on mesh_init, added a final neuron to accumulate all accumulators 'anomaly_decision' a singular neuron. It prints the amount of times the final decision neuron spikes. Additionally, prints the amount of channels that fired, currently 81/81. Model currently showing lots of anomalies on training data (no anomalies).
+
+Notes: A gate mechanism from the ac_superneuromat would be helpful. In real practice, gate could be locked until model creates a fix. For now, a gate mechanism could lock until a stable no-anomaly period? Also, definitely planning to increase the thresh of the final layer, perhaps also higher leak.
+
+Future changes: Gate mechanism after sustained stability, increase thresh for final layer (perhaps others as well), and use both test & train to evaluate future steps.
