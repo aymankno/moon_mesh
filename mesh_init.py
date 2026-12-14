@@ -15,6 +15,8 @@ VALUE_COL = 0
 INH = -1e6
 PREDICT_THRESH = 0.05
 CMD_W = 20.0                # command weight; weight from cmd neuron to it's predict layer
+STAY_W = 0.06
+DOWN_THRESH = [14.0 - (i + 2) * 0.5 for i in range(24)] + [0.5]
 
 snn = SNN()
 
@@ -115,9 +117,21 @@ def thermometer(floor):
 def encode(value):                              # to fix values to match that of the dataset's: -1. to +1. 
     return (value + 1) * 6.25 + 0.51
 
+def encode_down(value):
+    return 14.0 - encode(value)
+
+def start_weight(b, k, up):
+    if (up and k <= b) or (not up and k >= b):
+        return STAY_W
+    return rng.uniform(0.0035, 0.0084)
+
 input_layer = {}
 for chan in train.chans:
     input_layer[chan] = thermometer(-1.0)
+
+input_down_layer = {}
+for chan in train.chans:
+    input_down_layer[chan] = [gate(th) for th in DOWN_THRESH]
 
 band_layer = {}
 for chan in train.chans:
@@ -131,30 +145,42 @@ predict_layer = {}
 for chan in train.chans:
     predict_layer[chan] = [gate(PREDICT_THRESH) for i in range(25)]           # current len of each input/prediction layer: 25
 
+predict_down_layer = {}
+for chan in train.chans:
+    predict_down_layer[chan] = [gate(PREDICT_THRESH) for i in range(25)]
+
 for chan in train.chans:                              # within each chan because channel for A10 not predicting T12 for ex.
-    for b in band_layer[chan]:
-        for p in predict_layer[chan]:
-            snn.create_synapse(b, p, rng.uniform(0.0035, 0.0084), delay=1, stdp_enabled=True)
+    for b in range(25):
+        for k in range(25):
+            snn.create_synapse(band_layer[chan][b], predict_layer[chan][k], start_weight(b, k, True), delay=1, stdp_enabled=True)
+            snn.create_synapse(band_layer[chan][b], predict_down_layer[chan][k], start_weight(b, k, False), delay=1, stdp_enabled=True)
 
 command_layer = {}
 command_predict_layer = {}
+command_predict_down_layer = {}
 for row, chan in enumerate(train.chans):
     command_layer[chan] = {}
     command_predict_layer[chan] = {}
+    command_predict_down_layer[chan] = {}
     for cmd in np.nonzero(train.commands[row].any(0))[0]:
         command_layer[chan][int(cmd)] = gate(0.5)
         command_predict_layer[chan][int(cmd)] = [snn.create_neuron(threshold=PREDICT_THRESH + CMD_W) for i in range(25)]
+        command_predict_down_layer[chan][int(cmd)] = [snn.create_neuron(threshold=PREDICT_THRESH + CMD_W) for i in range(25)]
 
 for chan in train.chans:
     for cmd, c in command_layer[chan].items():
-        for p in command_predict_layer[chan][cmd]:
-            snn.create_synapse(c, p, CMD_W, delay=2)
-            for b in band_layer[chan]:
-                snn.create_synapse(b, p, rng.uniform(0.0035, 0.0084), delay=1, stdp_enabled=True)
+        for k in range(25):
+            up_p = command_predict_layer[chan][cmd][k]
+            down_p = command_predict_down_layer[chan][cmd][k]
+            snn.create_synapse(c, up_p, CMD_W, delay=2)
+            snn.create_synapse(c, down_p, CMD_W, delay=2)
+            for b in range(25):
+                snn.create_synapse(band_layer[chan][b], up_p, start_weight(b, k, True), delay=1, stdp_enabled=True)
+                snn.create_synapse(band_layer[chan][b], down_p, start_weight(b, k, False), delay=1, stdp_enabled=True)
 
 for chan in train.chans:
     for c in command_layer[chan].values():
-        for p in predict_layer[chan]:
+        for p in predict_layer[chan] + predict_down_layer[chan]:
             snn.create_synapse(c, p, INH, delay=2)
 
 too_high = {}
@@ -166,18 +192,18 @@ for chan in train.chans:
 for chan in train.chans:
     for i in range(25):
         snn.create_synapse(input_layer[chan][i], too_high[chan][i], 1.0, delay=2)
-        snn.create_synapse(input_layer[chan][i], too_low[chan][i], INH, delay=2)
+        snn.create_synapse(input_down_layer[chan][i], too_low[chan][i], 1.0, delay=2)
         snn.create_synapse(predict_layer[chan][i], too_high[chan][i], INH, delay=1)
-        snn.create_synapse(predict_layer[chan][i], too_low[chan][i], 1.0, delay=1)
-        for layer in command_predict_layer[chan].values():
-            snn.create_synapse(layer[i], too_high[chan][i], INH, delay=1)
-            snn.create_synapse(layer[i], too_low[chan][i], 1.0, delay=1)
+        snn.create_synapse(predict_down_layer[chan][i], too_low[chan][i], INH, delay=1)
+        for cmd in command_predict_layer[chan]:
+            snn.create_synapse(command_predict_layer[chan][cmd][i], too_high[chan][i], INH, delay=1)
+            snn.create_synapse(command_predict_down_layer[chan][cmd][i], too_low[chan][i], INH, delay=1)
 
 diff_accumulator = {}
-anomaly_decision_MSL = snn.create_neuron(threshold=10.0)
-anomaly_decision_SMAP = snn.create_neuron(threshold=12.0)       # per spacecraft (SMAP is different spacecraft than MSL)
+anomaly_decision_MSL = snn.create_neuron(threshold=15.0)
+anomaly_decision_SMAP = snn.create_neuron(threshold=15.0)       # per spacecraft (SMAP is different spacecraft than MSL)
 for chan in train.chans:
-    diff_accumulator[chan] = snn.create_neuron(threshold=25, leak=1, refractory_period=1)       # leak VERY much larger due to non-video
+    diff_accumulator[chan] = snn.create_neuron(threshold=50, leak=1, refractory_period=1)       # leak VERY much larger due to non-video
     for h in too_high[chan]:
         snn.create_synapse(h, diff_accumulator[chan], 1.0)
     for l in too_low[chan]:

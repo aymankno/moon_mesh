@@ -24,6 +24,9 @@ def test_model(direct):
             charge = net.encode(folder.telemetry[row, t])
             for n in net.input_layer[chan]:
                 snn.add_spike(t, n, charge)
+            charge_down = net.encode_down(folder.telemetry[row, t])
+            for n in net.input_down_layer[chan]:
+                snn.add_spike(t, n, charge_down)
 
             for cmd, c in net.command_layer[chan].items():
                 if folder.commands[row, t, cmd]:
