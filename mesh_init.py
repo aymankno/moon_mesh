@@ -1,3 +1,4 @@
+# Ayman Aghel 12/7/26
 from superneuromat import SNN
 import numpy as np
 import csv
@@ -173,7 +174,8 @@ for chan in train.chans:
             snn.create_synapse(layer[i], too_low[chan][i], 1.0, delay=1)
 
 diff_accumulator = {}
-anomaly_decision = snn.create_neuron(threshold=7.5)             # 10% of network fire
+anomaly_decision_MSL = snn.create_neuron(threshold=10.0)
+anomaly_decision_SMAP = snn.create_neuron(threshold=12.0)       # per spacecraft (SMAP is different spacecraft than MSL)
 for chan in train.chans:
     diff_accumulator[chan] = snn.create_neuron(threshold=25, leak=1, refractory_period=1)       # leak VERY much larger due to non-video
     for h in too_high[chan]:
@@ -181,4 +183,7 @@ for chan in train.chans:
     for l in too_low[chan]:
         snn.create_synapse(l, diff_accumulator[chan], 1.0)
 
-    snn.create_synapse(diff_accumulator[chan], anomaly_decision, 1.0)
+    if train.labels[chan]["craft"] == "SMAP":
+        snn.create_synapse(diff_accumulator[chan], anomaly_decision_SMAP, 1.0)
+    else:
+        snn.create_synapse(diff_accumulator[chan], anomaly_decision_MSL, 1.0)
