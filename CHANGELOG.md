@@ -13,3 +13,10 @@ Added a testing mechanism in new file 'mesh_test.py' comprised just of the test_
 Notes: A gate mechanism from the ac_superneuromat would be helpful. In real practice, gate could be locked until model creates a fix. For now, a gate mechanism could lock until a stable no-anomaly period? Also, definitely planning to increase the thresh of the final layer, perhaps also higher leak.
 
 Future changes: Gate mechanism after sustained stability, increase thresh for final layer (perhaps others as well), and use both test & train to evaluate future steps.
+
+### Model learns normal range, defaults staying same, batched test - 12/14/2026
+Test results showed lots of false alarms (19,405 on test, 4,364 on train with no anomalies). With on-chip, model can now learn what a standard range of values are, and flag if it exceeds or doesn't meet it. I made this with new mirrored at most thermometers, input_down_layer and encode_down, and made matching down predict layers next to the at least ones for network to learn usual range per channel and per command. This means each channel learns noise tolerance with STDP; enhanced accuracy throughout standard noise! Also, set the default to stay-same (with start_weight and STAY_W) for levels it never saw during training to predict same as now instead of nothing. That is the biggest alarm I saw in troubleshooting; it predicted NOTHING (a big issue; HUGE too_low). I also made training in batches partly for CPU but mainly because I can now see the progress in prints. 
+
+Notes: Maybe add an option to retrain at start of mesh_test; frequently run and then see error with mismatched weights. Like troubleshoot from the ac. Also, consider other methods from papers I read up on (not yet; future).
+
+Future changes: Read the teleanoman paper to see if anythibg outlined in paper could be applied to an SNN (input layers). Tune acc thresh (current 50, prob smaller will be better like 10), add decision leak for per-spacecraft decisions to fire. 
