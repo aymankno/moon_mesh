@@ -20,3 +20,13 @@ CREDITS:
   year={2018}
 }
 
+@inproceedings{Keogh2005HOTSAX,
+  author    = {Keogh, Eamonn and Lin, Jessica and Fu, Ada},
+  title     = {HOT SAX: Efficiently Finding the Most Unusual Time Series Subsequence},
+  booktitle = {Fifth IEEE International Conference on Data Mining (ICDM'05)},
+  year      = {2005},
+  pages     = {226--233},
+  doi       = {10.1109/ICDM.2005.79}
+}
+
+
