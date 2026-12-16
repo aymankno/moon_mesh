@@ -13,13 +13,15 @@ CREDITS:
 [DATASET](https://www.kaggle.com/datasets/patrickfleith/nasa-anomaly-detection-dataset-smap-msl)
 
 ```bibtex
-@inproceedings{
+@inproceedings{Hundman2018Spacecraft,
   title={Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding},
   author={Hundman, Kyle and Constantinou, Valentino and Laporte, Christopher and Colwell, Ian and Soderstrom, Tom},
   journal={arXiv preprint arXiv:1802.04431},
   year={2018}
 }
+```
 
+```bibtex
 @inproceedings{Keogh2005HOTSAX,
   author    = {Keogh, Eamonn and Lin, Jessica and Fu, Ada},
   title     = {HOT SAX: Efficiently Finding the Most Unusual Time Series Subsequence},
