@@ -1,56 +1,38 @@
 # Ayman Aghel 12/7/26
-import pandas as pd
 import numpy as np
-from pathlib import Path
 
 import mesh_init as net
-snn = net.snn
 
-Apos = [0.004]
-snn.stdp_setup(Apos=Apos, positive_update=True)
+def learn(model, levels):
+    for t in range(net.WINDOW, len(levels)):
+        tap_levels = net.taps(levels, t)
+        if model.n == 0 or net.present(model, tap_levels, 0.0, -1):
+            net.imprint(model, tap_levels, -1, -10**9)
 
-BATCH = 27
+def calibrate(model, levels):
+    th0 = 0.0
+    for t in range(net.WINDOW, len(levels)):
+        tap_levels = net.taps(levels, t)
+        while net.present(model, tap_levels, th0, -1):
+            th0 += 1.0
+    return th0
 
-chans = list(enumerate(net.train.chans))
-for b in range(0, len(chans), BATCH):
-    snn.reset()
-    batch = chans[b:b + BATCH]
-    for row, chan in batch:
-        length = int(net.train.valid[row].sum())
-        for t in range(length - 1):
-            charge = net.encode(net.train.telemetry[row, t])
-            for n in net.input_layer[chan]:
-                snn.add_spike(t, n, charge)
-            charge_down = net.encode_down(net.train.telemetry[row, t])
-            for n in net.input_down_layer[chan]:
-                snn.add_spike(t, n, charge_down)
+model = net.build()
+states = {}
+for row, chan in enumerate(net.train.chans):
+    print(f"Training channel {row + 1} of {len(net.train.chans)} ({chan}) . . .")
+    net.reset(model)
+    length = int(net.train.valid[row].sum())
+    levels = net.encode(net.train.telemetry[row, :length])
+    split = int(length * net.LEARN_FRAC)
+    learn(model, levels[:split])
+    th0 = calibrate(model, levels[split:])
+    weights = model.snn._weights[np.ix_(model.bits, model.protos[:model.n])] > 0.5
+    states[chan] = {
+        "n": model.n, "weights": np.packbits(weights, axis=0),
+        "used": model.used[:model.n].copy(), "ready": model.ready[:model.n].copy(),
+        "base": max(net.K * th0, net.FLOOR, 1e-9),
+    }
 
-            cmds_on = []
-            for cmd, c in net.command_layer[chan].items():
-                if net.train.commands[row, t, cmd]:
-                    snn.add_spike(t, c, 1.0)
-                    cmds_on.append(cmd)
-
-            next_charge = net.encode(net.train.telemetry[row, t + 1])           # example of encode; scale to -1 to 1
-            levels = [k for k in range(25) if next_charge > (k + 1) * 0.5]
-            next_charge_down = net.encode_down(net.train.telemetry[row, t + 1])
-            levels_down = [k for k in range(25) if next_charge_down > net.DOWN_THRESH[k]]
-            if cmds_on:
-                layers = [net.command_predict_layer[chan][cmd] for cmd in cmds_on]
-                layers_down = [net.command_predict_down_layer[chan][cmd] for cmd in cmds_on]
-            else:
-                layers = [net.predict_layer[chan]]
-                layers_down = [net.predict_down_layer[chan]]
-            for layer in layers:
-                for k in levels:
-                    snn.add_spike(t + 2, layer[k], 20.0)
-            for layer in layers_down:
-                for k in levels_down:
-                    snn.add_spike(t + 2, layer[k], 20.0)
-
-    steps = max(int(net.train.valid[row].sum()) for row, chan in batch) + 2
-    print(f"Training channels {b + 1}-{b + len(batch)} of {len(chans)} . . .")
-    snn.simulate(steps, sparse=True)
-
-np.save("trained_weights.npy", np.array(snn.synaptic_weights))
+np.save("trained_weights.npy", states)
 print("Training completed, weights saved.")
