@@ -12,35 +12,35 @@ train_folder = "/Users/aymanaghel/Desktop/moon_mesh/train"
 anomalies_csv = "/Users/aymanaghel/Desktop/moon_mesh/labeled_anomalies.csv"
 
 VALUE_COL = 0
-INH = -1e4    # silences a neuron
-TEACH = 1e5    # teacher spike, forces a fire
-LEVELS = 32    # levels per value
-TAPS = 16    # points per window
-STRIDE = 4    # steps between points
-SPAN = 2.0    # encodes values -2 to +2
-CAP = 1024    # max memories per channel
-LEARN_FRAC = 0.7    # first 70% of train learns, rest calibrates
+INH = -1e4
+TEACH = 1e5    # teacher spike
+LEVELS = 32    # levels / value
+TAPS = 16    # points /  window
+STRIDE = 6 
+SPAN = 2.0    # encoder
+CAP = 1024    # max memories / channel - BEING CHANGED in TESTS 12/16, original 1024
+LEARN_FRAC = 0.7
 K = 1.2    # threshold margin
-D0 = 0.1    # noise floor per point
-ALPHA = 0.3    # under this = familiar, no new memory
-GAMMA = 0.8    # ratchet, thresh -> 0.8 x alarm peak
-GAP = 200    # calm steps before learning again
-MERGE = 100    # alarms this close = one event
-CROSS = True    # cross-channel memories on
-LINK_RATE = 0.5    # share of changes made together to link channels
-LINK_LIFT = 5.0    # times more often together than chance
-LINK_MIN = 5    # changes needed before judging a link
-JOINT_CAP = 512    # max memories per linked group
-REACT = "explain"    # command reactions: "explain", "alarm" or "off"
-REACT_K = 3.0    # reaction threshold margin
-REACT_SEEN = 3    # times a command is seen before its reaction can alarm
-REACT_CAP = 1024    # max reaction memories per channel
-CMD_CHECK = "explain"    # new command check: "explain", "alarm" or "off"
-BANDS = 4    # value bands for command check
+D0 = 0.1    # noise floor / point
+ALPHA = 0.3    # under  = no new memory
+GAMMA = 0.8
+GAP = 200    # calm steps before learn again
+MERGE = 100    # alarms this close is one event, like gates from ac
+CROSS = True    # cross-channel memories ON!!! - as of 12/15 improves accuracy
+LINK_RATE = 0.5    # % together to link
+LINK_LIFT = 5.0
+LINK_MIN = 5
+JOINT_CAP = 512    # max memories per linked group; 10 BITS
+REACT = "explain"    # command reactions: "explain", "alarm" or "off". Should stay at explain
+REACT_K = 3.0
+REACT_SEEN = 3    # times a command seen before its reaction can alarm
+REACT_CAP = 1024    # max reaction memories / channel; 11 BITS
+CMD_CHECK = "explain"
+BANDS = 4    # bands for above
 
-WINDOW = (TAPS - 1) * STRIDE    # window length - 1 (60)
-SMAX = TAPS * (LEVELS + 1)    # perfect match score
-FLOOR = TAPS * D0 / (2 * SPAN) * LEVELS    # lowest threshold allowed
+WINDOW = (TAPS - 1) * STRIDE    # length
+SMAX = TAPS * (LEVELS + 1)    # match score like similarity
+FLOOR = TAPS * D0 / (2 * SPAN) * LEVELS
 
 # MATCH CHANNELS, ANOMALIES
 def chan_key(chan):                     # for sorting

@@ -4,6 +4,12 @@ import os
 
 import mesh_init as net
 
+print("'y' if yes, any other key if no:")
+need_train = input("training? ")
+if need_train:
+    print("\nTRAINING:")
+    import mesh_train
+
 here = os.path.dirname(os.path.abspath(__file__))
 trained_weights = os.path.join(here, "trained_weights.npy")
 states = np.load(trained_weights, allow_pickle=True).item()
@@ -14,7 +20,8 @@ model = net.build()
 react_model = net.build(cap=net.REACT_CAP)
 cmd_model = net.build_cmd(net.train.num_cmds)
 joint_models = {"+".join(chans): net.build(width=len(chans), cap=net.JOINT_CAP) for chans in states["groups"]}
-
+ 
+print("\nTESTING:")
 def restore(state, m=model):
     net.reset(m)
     n = state["n"]
