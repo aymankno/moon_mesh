@@ -28,3 +28,43 @@ Will likely update in next changelog.
 Notes: Add the inputs to a seperate file for on-chip learning, name TBD! Find other anomaly datasets for future testing on general capability of detecting anomalies with STDP. Explore how STDP on-chip learning can detect what is normal (training) before evaluating test.. how much data required in comparison to current dataset from Telemanom. Expieriement with window size!
 
 Future changes: Test memory size to see what gives best accuracy, confirm not overfitting by using other anomaly datasets besides NASA (needs continuous sensors, though) and begin considering how plug-n-play can work with STDP.
+
+### Expierimented with window sizes - 12/16/26
+Tried adjusting stride, cap to improve accuracy of model. Increasing CAP to 2048 (12 bits) increased precision but decreased recall, F1 being near-identical. Added the data below for future reference. Determined that stride at 4 is optimal, smaller would likely not be good either (although untested) and that larger CAP increases precision but decrease recall. Very similar results, but opted for less bits for future deployment. Planning on a weight-based (importance) removing if the 1024 is filled rather than the last row, likely going to increase accuracy based on what I've seen.
+
+
+NOTES: Run time is very long, upwards 30-45 minutes since training seperate each channel!
+
+Window sizes, accuracy on TEST:
+
+STRIDE 4, CAP 1024: 
+
+SMAP anomalies caught: 49/68
+MSL anomalies caught: 24/36
+Channels flagged: 67/81
+Anomalies caught: 73/104
+False alarms: 32
+Precision 0.695  recall 0.702  F1 0.699
+Normal time flagged: 9.7%
+
+STRIDE 4, CAP 2048: 
+
+SMAP anomalies caught: 47/68
+MSL anomalies caught: 21/36
+Channels flagged: 62/81
+Anomalies caught: 68/104
+False alarms: 22
+Precision 0.756  recall 0.654  F1 0.701
+Normal time flagged: 9.6%
+
+STRIDE 6, CAP 1024:
+
+SMAP anomalies caught: 44/68
+MSL anomalies caught: 24/36
+Channels flagged: 67/81
+Anomalies caught: 68/104
+False alarms: 41
+Precision 0.624  recall 0.654  F1 0.638
+Normal time flagged: 10.2%
+
+Future changes: Change the network to remove less-important prototypes rather than the last one. Test with smaller stride (2?) and same CAP (1024).
