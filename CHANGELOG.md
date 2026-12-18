@@ -37,7 +37,7 @@ NOTES: Run time is very long, upwards 30-45 minutes since training seperate each
 
 Window sizes, accuracy on TEST:
 
-STRIDE 4, CAP 1024: 
+STRIDE 4, CAP 1024 (BEST): 
 
 SMAP anomalies caught: 49/68
 MSL anomalies caught: 24/36
@@ -66,5 +66,16 @@ Anomalies caught: 68/104
 False alarms: 41
 Precision 0.624  recall 0.654  F1 0.638
 Normal time flagged: 10.2%
+
+STRIDE 2, CAP 1024:
+
+SMAP anomalies caught: 52/68
+MSL anomalies caught: 24/36
+Channels flagged: 71/81
+Anomalies caught: 76/104
+False alarms: 61
+Precision 0.555  recall 0.731  F1 0.631
+Normal time flagged: 8.9%
+
 
 Future changes: Change the network to remove less-important prototypes rather than the last one. Test with smaller stride (2?) and same CAP (1024).
