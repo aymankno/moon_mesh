@@ -213,8 +213,10 @@ def present(model, tap_levels, B, t, imprint=None, cmd=-1):    # True = nothing 
     snn._spikes = np.zeros(snn.num_neurons, snn.dbin)
     snn.spike_train = [snn._spikes.copy()]
     snn.simulate(3, use="cpu")
-    fired = snn.spike_train[2][model.protos[:model.n]].astype(bool)
-    model.used[:model.n][fired] = t    # remembering what matched
+    fired = np.nonzero(snn.spike_train[2][model.protos[:model.n]])[0]
+    if len(fired):
+        score = snn.spike_train[1][model.bits].astype(np.float32) @ snn._weights[np.ix_(model.bits, model.protos[fired])]       # matrix multiplication
+        model.used[fired[np.argmax(score)]] = t
     return bool(snn.spike_train[3][model.decision])
 
 def imprint(model, tap_levels, t, ready, cmd=-1):    # store window as a memory; an IMPRINT!
