@@ -79,3 +79,19 @@ Normal time flagged: 8.9%
 
 
 Future changes: Change the network to remove less-important prototypes rather than the last one. Test with smaller stride (2?) and same CAP (1024).
+
+### LRU for removing memories - 12/19/2026
+Changed removed memories to be for memories that have gone unused for longest rather than current architecture making the 'oldest' entry added; the one added first (end of list). Changed to make the ones that have gone unused longest be replaced. For example, if the memory remmebered first by model is used very frequently, current architcecture would not remove it, old architecture would replace it, costing some accuracy. It was just a few lines to build a counter for evaluating what the Least Recently Used (LRU) was and the archtcture did not require any code in the actual replacing.. it translated well. 
+
+NOTES: Model still does not beat JPL's 85% benchmark, not sure how else possible to improve, need to research. 
+
+STATS with LEAST RECENTLY USED (LRU) feature:
+SMAP anomalies caught: 48/68
+MSL anomalies caught: 21/36
+Channels flagged: 62/81
+Anomalies caught: 69/104
+False alarms: 19
+Precision 0.784  recall 0.663  F1 0.719
+Normal time flagged: 9.6%
+
+Future changes: Possibly start working on model fixing by figuring out how to make a sandbox or insert noise. Maybe make radiation simulator (seperate project) to apply to this one with SuperNeuroMAT! Research as listed in notes other ways to improve model to catch up to JPL's 85%.
